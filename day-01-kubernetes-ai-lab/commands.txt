@@ -1,0 +1,13 @@
+docker --version
+docker run hello-world
+kubectl version --client
+kind version
+kind create cluster --name ai-lab
+kubectl get nodes
+kubectl get pods -n kube-system
+kubectl create deployment nginx --image=nginx
+kubectl get deployments
+kubectl get pods
+kubectl expose deployment nginx --port=80 --type=ClusterIP
+kubectl get services
+kubectl port-forward service/nginx 8081:80
