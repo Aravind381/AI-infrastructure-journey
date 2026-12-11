@@ -1,0 +1,46 @@
+# Day 4 - Kubernetes Operations Commands
+
+# Create Deployment
+kubectl create deployment nginx-ops --image=nginx:1.27 --replicas=2
+
+# Update image
+kubectl set image deployment/nginx-ops nginx=nginx:1.28
+
+# Check rollout
+kubectl rollout status deployment/nginx-ops
+kubectl rollout history deployment/nginx-ops
+
+# Rollback
+kubectl rollout undo deployment/nginx-ops
+
+# Scale Deployment
+kubectl scale deployment nginx-ops --replicas=4
+kubectl scale deployment nginx-ops --replicas=2
+
+# Configure resource requests and limits
+kubectl set resources deployment nginx-ops \
+  --requests=cpu=100m,memory=128Mi \
+  --limits=cpu=500m,memory=256Mi
+
+# Inspect resources
+kubectl describe deployment nginx-ops
+kubectl get pods -o wide
+
+# Metrics
+kubectl top pods
+kubectl top nodes
+
+# Troubleshooting
+kubectl describe pod POD_NAME
+kubectl logs POD_NAME
+kubectl get events --sort-by=.metadata.creationTimestamp
+
+# Create and inspect a Pending Pod
+kubectl apply -f memory-test.yaml
+kubectl describe pod memory-test
+kubectl delete pod memory-test
+
+# Metrics Server
+kubectl get pods -n kube-system
+kubectl logs -n kube-system deployment/metrics-server
+kubectl describe deployment metrics-server -n kube-system
