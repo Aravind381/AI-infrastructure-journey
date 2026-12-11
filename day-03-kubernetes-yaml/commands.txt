@@ -1,0 +1,76 @@
+# Day 3 - Kubernetes YAML Lab Commands
+
+# 1. Cluster
+kind create cluster --name ai-lab
+kubectl get nodes
+
+# 2. Deployments
+kubectl apply -f deployment.yaml
+kubectl get deployments
+kubectl get replicasets
+kubectl get pods -o wide
+
+# 3. Namespaces
+kubectl create namespace ai-platform
+kubectl get namespaces
+kubectl apply -f namespace-deployment.yaml
+kubectl get deployments -n ai-platform
+
+# 4. Labels and Selectors
+kubectl get pods -n ai-platform --show-labels
+kubectl get pods -n ai-platform -l app=nginx-ai
+kubectl describe deployment nginx-ai-platform -n ai-platform
+
+# 5. Services and DNS
+kubectl apply -f namespace-service.yaml
+kubectl get services -n ai-platform
+kubectl describe service nginx-ai-service -n ai-platform
+
+kubectl run curl-test \
+  --image=curlimages/curl:latest \
+  --namespace=ai-platform \
+  --restart=Never \
+  --command -- sleep 3600
+
+kubectl exec -n ai-platform curl-test -- curl -I http://nginx-ai-service
+
+kubectl exec -n ai-platform curl-test -- \
+  curl -I http://nginx-ai-service.ai-platform.svc.cluster.local
+
+# 6. ConfigMaps
+kubectl apply -f configmap.yaml
+kubectl describe configmap ai-app-config -n ai-platform
+
+# 7. Secrets
+kubectl apply -f secret.yaml
+kubectl get secrets -n ai-platform
+kubectl describe secret ai-app-secret -n ai-platform
+
+# 8. Environment Variables
+kubectl apply -f config-test-pod.yaml
+kubectl get pods -n ai-platform
+kubectl exec -n ai-platform ai-config-test -- printenv MODEL_NAME
+kubectl exec -n ai-platform ai-config-test -- printenv MODEL_VERSION
+kubectl exec -n ai-platform ai-config-test -- printenv LOG_LEVEL
+
+# Verify Secret presence without displaying its value
+kubectl exec -n ai-platform ai-config-test -- \
+  sh -c 'test -n "$API_PASSWORD" && echo "API_PASSWORD is configured"'
+
+# 9. Configuration Updates
+kubectl delete pod ai-config-test -n ai-platform
+kubectl apply -f config-test-pod.yaml
+
+# 10. Validation
+kubectl diff -f configmap.yaml
+kubectl apply --dry-run=client -f configmap.yaml
+kubectl apply --dry-run=server -f deployment.yaml
+
+# 11. Final Verification
+kubectl get deployments -A
+kubectl get pods -n ai-platform -o wide
+kubectl get services -n ai-platform
+kubectl get configmaps,secrets -n ai-platform
+
+# 12. Cleanup (when finished)
+kind delete cluster --name ai-lab

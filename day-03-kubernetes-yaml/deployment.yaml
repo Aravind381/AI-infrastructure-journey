@@ -1,0 +1,27 @@
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: nginx-yaml-deployment
+  labels:
+    project: ai-infrastructure-lab
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: nginx-yaml
+
+  template:
+    metadata:
+      labels:
+        app: nginx-yaml
+
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27
+          ports:
+            - containerPort: 80

@@ -1,0 +1,23 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-ai-platform
+  namespace: ai-platform
+  labels:
+    project: ai-platform
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: nginx-ai
+  template:
+    metadata:
+      labels:
+        app: nginx-ai
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27
+          ports:
+            - containerPort: 80
