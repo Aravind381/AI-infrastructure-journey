@@ -1,0 +1,49 @@
+# Day 5 - Kubernetes Networking Commands
+
+# Create Deployment
+kubectl create deployment nginx-network --image=nginx:1.28 --replicas=2
+
+# Create ClusterIP Service
+kubectl expose deployment nginx-network --name=nginx-service --port=80 --target-port=80 --type=ClusterIP
+
+# Inspect Services and Endpoints
+kubectl get services -A
+kubectl get endpoints nginx-service
+kubectl get endpointslices -l kubernetes.io/service-name=nginx-service
+kubectl describe service nginx-service
+
+# Inspect Pods and Labels
+kubectl get pods -o wide
+kubectl get pods --show-labels
+
+# Test Service DNS
+kubectl run test-client --image=busybox:1.36 --restart=Never -- sleep 3600
+kubectl exec test-client -- wget -qO- http://nginx-service
+kubectl exec test-client -- wget -qO- http://nginx-service.default.svc.cluster.local
+
+# Inspect DNS
+kubectl exec test-client -- cat /etc/resolv.conf
+kubectl get services -n kube-system
+kubectl get pods -n kube-system
+
+# Cross-Namespace Service
+kubectl create namespace ai-platform
+kubectl create deployment ai-nginx --image=nginx:1.28 --replicas=1 -n ai-platform
+kubectl expose deployment ai-nginx --name=ai-nginx-service --port=80 --target-port=80 --type=ClusterIP -n ai-platform
+
+# NodePort
+kubectl expose deployment nginx-network --name=nginx-nodeport --port=80 --target-port=80 --type=NodePort
+kubectl get service nginx-nodeport
+kubectl get nodes -o wide
+kubectl port-forward service/nginx-nodeport 8082:80
+
+# Service Selector Troubleshooting
+kubectl patch service nginx-service -p '{"spec":{"selector":{"app":"wrong-app"}}}'
+kubectl get endpointslices -l kubernetes.io/service-name=nginx-service
+
+# Restore Selector
+kubectl patch service nginx-service -p '{"spec":{"selector":{"app":"nginx-network"}}}'
+kubectl get endpointslices -l kubernetes.io/service-name=nginx-service
+
+# Verify Recovery
+kubectl exec test-client -- wget -qO- http://nginx-service
